@@ -177,9 +177,9 @@ RaSCSI itself is an offshoot of the X68000 emulator known as XM6 TypeG. As such,
 dd if=/dev/zero of=HARDDISK.HDS bs=512 count=204800
 ```
 
-= Converter Board =
+= Interface Board =
 
-== Why do you need a converter board? ==
+== Why do you need an interface board? ==
 In SCSI, 5V is divided into 220Ω and 330Ω at the TTL level (in the case of a passive terminator), and a condition in which a voltage of less than 3V is applied to each signal line is in a steady state (the signal is negated). When the initiator side or the target side tries to assert the signal (=0V), a total current of 5000 / 220 * 2 = 45mA flows
 from the terminators on both ends (see the data sheet for the X68000 SCSI controller MB89352). As you can see, the sink current is Iol 48mA. 
 
@@ -187,17 +187,17 @@ The Raspberry Pi GPIO cannot absorb such a large sink current. To make an electr
 
 The author performed basic SCSI direction control with 74HC541 x3, 74HC126 x1, 74HC04 x1 and further assembled a circuit for driving the bus using 74LS07 x3, and confirmed that it operated without problems. If you use 74LS641-1 which is a derivative of 74LS641, the circuit will be simpler. Unlike the original product, the sink current is compatible with 48mA, so there is no need to use the 74LS07. But availability of this IC is not so good.
 
-== Converter Board Schematics ==
+== Interface Board Schematics ==
 
 [[images/target.png]]
 
-This is the converter board schematic to use with SCSI target mode, your only use cases are hard drives, CD-ROM, and magneto-optical drives, this is the right choice for building your board. This is the solution that uses the least GPIO pins.
+This is the interface board schematic to use with SCSI target mode, your only use cases are hard drives, CD-ROM, and magneto-optical drives, this is the right choice for building your board. This is the solution that uses the least GPIO pins.
 
 Use with the RaSCSI software compiled with the STANDARD profile.
 
 [[images/fullspec.png]]
 
-This is the converter board schematic to use with SCSI target mode and initiator mode. All four 74LS641-1 ICs are used to control the direction of the SCSI bus, so all except 3 GPIO pins are used.
+This is the interface board schematic to use with SCSI target mode and initiator mode. All four 74LS641-1 ICs are used to control the direction of the SCSI bus, so all except 3 GPIO pins are used.
 
 When customizing the pin assignment, for each of PIN_TAD, PIN_IND, PIN_DTD, configure 6, 7, 8 at compile time. Refer to the pin assignment customization section below.
 
@@ -214,20 +214,20 @@ Example customization definitions for two variants of the original RaSCSI connec
 
 ```
 0: SCSI Logic Specification
-The original converter board using 74LS641-1
+The original interface board using 74LS641-1
 Assert: 0V
 Negate: Open connector output (disconnected from the bus)
 ```
 
 ```
-1: Active-low Specification (Active-low -> SCSI logic converter board)
-At the time of writing, this converter board does not exist.
+1: Active-low Specification (Active-low -> SCSI logic interface board)
+At the time of writing, this interface board does not exist.
 Assert: 0V -> (CONVERT) -> 0V
 Negate: 3.3V -> (CONVERT) -> Open connector output
 ```
 
 ```
-2: Active-high Specification (Active-high -> SCSI logic converter board)
+2: Active-high Specification (Active-high -> SCSI logic interface board)
 RaSCSI Adapter Rev.C @132sync, etc.
 Assert: 3.3V -> (CONVERT) -> 0V
 Negate: 0V -> (CONVERT) -> Open connector output
@@ -254,7 +254,7 @@ Defined as: 0V: FALSE, 3.3V: TRUE
 PIN_DT0 ~ PIN_SEL are the SCSI signal pins.
 
 = Direct Connection =
-'''Warning:''' Direct connection is risky due to the difference in electrical specifications between GPIO and SCSI. A conversion board must be used to make the electrically safe connection. If you don't understand this risk, give up. Your X68000 is probably ok, but the Raspberry Pi is unpredictable. The unexpected load is the sink current explained in the Converter Board section. If it is directly connected, there is no terminator, so a sink current of about 22mA will be generated, but since it exceeds the maximum drive capacity of GPIO, the sink current is too small to drive to around 0V.
+'''Warning:''' Direct connection is risky due to the difference in electrical specifications between GPIO and SCSI. A conversion board must be used to make the electrically safe connection. If you don't understand this risk, give up. Your X68000 is probably ok, but the Raspberry Pi is unpredictable. The unexpected load is the sink current explained in the Interface Board section. If it is directly connected, there is no terminator, so a sink current of about 22mA will be generated, but since it exceeds the maximum drive capacity of GPIO, the sink current is too small to drive to around 0V.
 
 At the same time, the author been running RaSCSI for several months in this configuration, but so far it has not failed. And since it is the Raspberry Pi that is in danger, you may consider it a consumable item.
 

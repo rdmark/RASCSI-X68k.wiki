@@ -48,7 +48,7 @@ Source code available at [https://github.com/rdmark/RASCSI-X68k/tree/main/src/x6
 == RASCTL.X ==
 Similarly to rasctl for RaSCSI on the host side, a similar utility has been implemented in a Human68k executable called RASCTL.X which enables you to attach, detach, change media, set protection flags, stop rascsi, and shut down the Raspberry Pi from the X68000 system.
 
-Usage is very similar to rasctl, so refer to its man page.
+Usage is very similar to rasctl, so refer to its documentation.
 
 The C source code can be found under [https://github.com/rdmark/RASCSI-X68k/tree/main/src/x68k/RASCTL]
 
